@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests
+        run: python3 -I -B -W error -m unittest discover -s tests
+      - name: Fetch a VLRS run folder
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: checkablelaw/vlrs
+          ref: e6760dd1965430d72f1f2dfca731c7c4b9f99e1d
+          path: fixture-vlrs
+          sparse-checkout: runs/ca
+          persist-credentials: false
+      - name: Run the action on runs/ca
+        uses: ./
+        with:
+          path: fixture-vlrs/runs/ca
+          fail-on: issues
