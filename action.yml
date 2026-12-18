@@ -1,0 +1,29 @@
+name: VLRS check
+description: Reads formalisation.json and the fault rows and reports their shape and internal consistency. No connection unless feed is true.
+inputs:
+  path:
+    description: Repository folder to read
+    default: '.'
+  fail-on:
+    description: none, or issues to fail the step when a row does not match the shape
+    default: none
+  feed:
+    description: true to fetch this project's entry from the feed, with one https GET to feed-url and no redirect followed
+    default: 'false'
+  project:
+    description: Feed id of the project; empty finds it by repository name
+    default: ''
+  feed-url:
+    description: The https address of the feed index, read when feed is true
+    default: https://vlrs.org/feed/index.json
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VC_PATH: ${{ inputs.path }}
+        VC_FAIL_ON: ${{ inputs.fail-on }}
+        VC_FEED: ${{ inputs.feed }}
+        VC_PROJECT: ${{ inputs.project }}
+        VC_FEED_URL: ${{ inputs.feed-url }}
+      run: python3 -I -B "$GITHUB_ACTION_PATH/vlrs_check.py"
