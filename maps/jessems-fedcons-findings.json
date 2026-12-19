@@ -1,0 +1,26 @@
+{
+  "name": "jessems-fedcons-findings",
+  "describes": "results/fedcons/findings.csv.gz of jessems/lean-swiss-law (MIT): every numbering finding in one language version of a Swiss federal act read against itself (numbers that skip or do not start at 1, a designation or an eId used twice), columns as in the README, section Numbering and duplicate designations. Every row is numbering. For each act and language one theorem states the exact list and the Lean kernel checks it, so the basis is proved. class is kept as the project's own kind. The README publishes a class as findings, unverified candidates or kept apart, and counts the body apart from other contexts: where keeps only the body rows of the five classes results/fedcons/counts.json publishes as findings (article_gap 16, paragraph_gap 28, label_order 2, dup_label 7, dup_eid 307; 360 rows). Unverified candidates, kept apart classes and other contexts are not written. A row has no id of its own and some rows repeat, so the id is the line. The rows come out undated.",
+  "layout": "csv",
+  "columns": {
+    "required": ["actid", "sr", "lang", "family", "class", "ctx", "eid", "fedlex_link"],
+    "optional": ["key", "from_or_value", "to", "langs_with_same_finding", "missing_ref"]
+  },
+  "where": {"ctx": ["body"], "class": ["article_gap", "paragraph_gap", "label_order", "dup_label", "dup_eid"]},
+  "id": "{prefix}-{line:05d}",
+  "files": {},
+  "row": {
+    "family": "numbering",
+    "kind": "{class}",
+    "basis": "proved",
+    "jurisdiction": "ch",
+    "register": "fedlex",
+    "asserted": "program",
+    "source_regulation": "{actid}",
+    "source_unit": "{eid}",
+    "citation": "SR {sr} ({lang}), {eid}",
+    "official_url": "{fedlex_link}"
+  },
+  "lookup": {},
+  "keep": "his_row"
+}

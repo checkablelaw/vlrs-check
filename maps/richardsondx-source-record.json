@@ -1,0 +1,20 @@
+{
+  "name": "richardsondx-source-record",
+  "describes": "A source record of lean-toronto-law, docs/<id>.json: one provision, the publisher's address, a sha256 and an edition day. Only those facts are carried; the record's own text (inputs, reading, limitations) is not, because the repository states no licence.",
+  "layout": "json",
+  "columns": {
+    "required": ["id", "source", "sha256", "edition", "locator"],
+    "optional": []
+  },
+  "id": "{prefix}-{id}",
+  "files": {},
+  "row": {
+    "record": "source",
+    "source_citation": "{locator}",
+    "official_url": "{source}",
+    "source_fingerprint": "sha256:{sha256}",
+    "source_edition": "{edition}"
+  },
+  "lookup": {},
+  "keep": "his_record"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "ivanpayan-fallos-todos",
+  "describes": "results/fallos_todos.jsonl.gz of IvanPayan/lean-spanish-law (CC0-1.0): every finding of the project, one JSON object per line, columns in results/SCHEMA.md. familia gives the family: interna, externa_articulo, enlace and futuro are references, numeracion is numbering, texto is wording. como_se_sabe gives the basis: demostrado_en_lean is proved, mecanico and mecanico+revisado_a_mano are mechanical. tipo is kept as the project's own kind. recuento says which rows the project counts in its headline: where keeps only recuento fallo, the 2052 of the README (Recuento: 2.052 fallos en derecho aplicable hoy); the rows it reports apart are not written. Dates (roto_desde, fecha, vigencia_reforma) are AAAAMMDD and stay in his_row; the rows come out undated.",
+  "layout": "jsonl",
+  "columns": {
+    "required": ["id", "familia", "tipo", "como_se_sabe", "norma", "sigla", "desde", "cita", "url"],
+    "optional": ["titulo_norma", "ambito", "destino", "ancla", "sigla_destino", "titulo_destino", "origen_del_fallo", "reforma", "vigencia_reforma", "roto_desde", "anios_roto", "formula_deliberada", "en_transitoria", "vigencia_temporal", "destino_presupuestos", "recuento", "revision", "naturaleza", "criterio_naturaleza", "fecha", "url_destino", "contexto"]
+  },
+  "where": {"recuento": ["fallo"]},
+  "id": "{prefix}-{id}",
+  "files": {},
+  "row": {
+    "kind": "{tipo}",
+    "jurisdiction": "es",
+    "register": "boe",
+    "asserted": "program",
+    "source_regulation": "{norma}",
+    "source_unit": "{desde}",
+    "citation": "{sigla}, {desde}",
+    "official_url": "{url}",
+    "words": "{cita}"
+  },
+  "lookup": {
+    "familia": {
+      "interna": {"family": "reference", "target_citation": "{cita}", "target_regulation": "{norma}", "target_unit": "{ancla}"},
+      "externa_articulo": {"family": "reference", "target_citation": "{cita}", "target_regulation": "{destino}", "target_unit": "{ancla}"},
+      "enlace": {"family": "reference", "target_citation": "{cita}", "target_regulation": "{destino}", "target_unit": "{ancla}"},
+      "futuro": {"family": "reference", "target_citation": "{cita}", "target_regulation": "{destino}", "target_unit": "{ancla}"},
+      "numeracion": {"family": "numbering"},
+      "texto": {"family": "wording"}
+    },
+    "como_se_sabe": {
+      "demostrado_en_lean": {"basis": "proved"},
+      "mecanico": {"basis": "mechanical"},
+      "mecanico+revisado_a_mano": {"basis": "mechanical"}
+    }
+  },
+  "keep": "his_row"
+}

@@ -63,4 +63,31 @@ With `feed: true` it makes one GET to the address in `feed-url`, by default `htt
 
 Tests: `python3 -I -B -W error -m unittest discover -s tests`.
 
+## Adapt your own fault file
+
+No `formalisation.json` yet? `adapt.py` turns your own fault file into the shared shape:
+
+    python3 -I -B adapt.py maps/<map>.json path/to/your/faults.csv out --commit <sha> --repo <url> --retrieved YYYY-MM-DD
+    VC_PATH=out python3 -I -B vlrs_check.py
+
+It writes `formalisation.json` and `results/faults.jsonl`, `faults.csv` and `summary.json` in `out`. It reads `.csv`, `.json` (one object or a list of objects) and `.jsonl` files, and a gzip file as its content. Standard library only, no network.
+
+A map is a JSON file in `maps/`. It names your columns and says how each one fills a shared field: `id`, `family`, `kind`, `basis`, `citation`, `target_citation` and the rest. A `lookup` picks fields by the value of one of your columns, such as a family for each of your own. Your row is kept in the output under the map's `keep` name, such as `his_row`. A `where` keeps a row only when each column it names has one of the values it lists, so rows you report apart from your faults are not written; the adapter prints how many rows it read and how many it kept. A new layout needs a new map, not new code.
+
+The maps shipped:
+
+| Map | Reads |
+|---|---|
+| `richardsondx-faults` | `results/faults-internal.csv` and `faults-external.csv` of lean-ontario-law and lean-canadian-law |
+| `richardsondx-source-record` | a source record `docs/<id>.json` of lean-toronto-law |
+| `ivanpayan-fallos-todos` | `results/fallos_todos.jsonl.gz` of IvanPayan/lean-spanish-law |
+| `ls-lorenzo97-state-findings` | `results/state/findings.csv` of ls-lorenzo97/lean-italian-law |
+| `degrootruben-dangling-refs` | `results/dangling-refs.csv.gz` of degrootruben/lean-dutch-law |
+| `jessems-fedcons-findings` | `results/fedcons/findings.csv.gz` of jessems/lean-swiss-law |
+| `swissspidy-faults` | `results/faults.csv` of swissspidy/lean-ch-law |
+
+Each map's `describes` says how it reads the project's columns and which rows its `where` keeps: the rows the project counts as faults.
+
+The rows come out undated. The adapter maps your columns; it does not date a reference against the law as it stood. The dated check runs elsewhere.
+
 Under the Apache License 2.0, in `LICENSE`. Checkable Law is maintained by Steddle.

@@ -1,0 +1,29 @@
+{
+  "name": "degrootruben-dangling-refs",
+  "describes": "results/dangling-refs.csv.gz of degrootruben/lean-dutch-law (code MIT, data CC0): every failing tagged reference, columns as in the README. Every row is a reference. A dangling row (target part missing) is checked by the Lean kernel, so the basis is proved. status is kept as the project's own kind. The README counts only dangling rows in ctx law in its headline (1,079 dangling references; results/counts.json results_law_text internal_dangling 31 and external_dangling_node 1048): where keeps only those. The rows it keeps apart (preamble, quoted, note, target regeling no longer in force, malformed CELEX) are not written. The rows come out undated.",
+  "layout": "csv",
+  "columns": {
+    "required": ["host", "citeertitel", "site", "ctx", "class", "status", "target", "link"],
+    "optional": ["reason", "text", "doc"]
+  },
+  "where": {"status": ["dangling"], "ctx": ["law"]},
+  "id": "{prefix}-{line:05d}",
+  "files": {},
+  "row": {
+    "family": "reference",
+    "kind": "{status}",
+    "basis": "proved",
+    "jurisdiction": "nl",
+    "register": "bwb",
+    "asserted": "program",
+    "source_regulation": "{host}",
+    "source_unit": "{site}",
+    "citation": "{citeertitel}, {site}",
+    "official_url": "{link}",
+    "target_citation": "{target}",
+    "words": "{text}",
+    "explanation": "{reason}"
+  },
+  "lookup": {},
+  "keep": "his_row"
+}

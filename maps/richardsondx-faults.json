@@ -1,0 +1,33 @@
+{
+  "name": "richardsondx-faults",
+  "describes": "The flat fault files of Richardson Dackam's lean-*-law repositories: results/faults-internal.csv and results/faults-external.csv. Ontario (lean-ontario-law at 691a99f) has the header group,chapter,site,target; the federal files (lean-canadian-law at 73f90b1) add context.",
+  "layout": "csv",
+  "columns": {
+    "required": ["group", "chapter", "site", "target"],
+    "optional": ["context"]
+  },
+  "id": "{prefix}-{list}-{line:05d}",
+  "files": {
+    "faults-internal.csv": {"list": "int", "kind": "danglingRef", "target_regulation": "{chapter}", "target_unit": "{target}"},
+    "faults-external.csv": {"list": "ext", "kind": "notInIndex", "target_citation": "{target}"}
+  },
+  "row": {
+    "family": "reference",
+    "basis": "mechanical",
+    "asserted": "program",
+    "source_regulation": "{chapter}",
+    "source_unit": "{site}",
+    "citation": "{chapter}, {site}"
+  },
+  "lookup": {"group": {
+    "en-statutes": {"jurisdiction": "ca-on", "register": "e-laws", "official_url": "https://www.ontario.ca/laws/{chapter}"},
+    "en-regulations": {"jurisdiction": "ca-on", "register": "e-laws", "official_url": "https://www.ontario.ca/laws/{chapter}"},
+    "fr-statutes": {"jurisdiction": "ca-on", "register": "e-laws"},
+    "fr-regulations": {"jurisdiction": "ca-on", "register": "e-laws"},
+    "en-acts": {"jurisdiction": "ca", "register": "laws-lois-xml"},
+    "en-regs": {"jurisdiction": "ca", "register": "laws-lois-xml"},
+    "fr-acts": {"jurisdiction": "ca", "register": "laws-lois-xml"},
+    "fr-regs": {"jurisdiction": "ca", "register": "laws-lois-xml"}
+  }},
+  "keep": "his_row"
+}

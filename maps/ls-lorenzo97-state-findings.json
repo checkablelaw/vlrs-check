@@ -1,0 +1,27 @@
+{
+  "name": "ls-lorenzo97-state-findings",
+  "describes": "results/state/findings.csv of ls-lorenzo97/lean-italian-law (MIT): every judged reference of Italian state law whose cited act, article or comma is repealed or absent on Normattiva, columns in docs/state.md. Every row is a reference and every reported reference is a theorem the Lean kernel checks (docs/state.md), so the basis is proved. result is kept as the project's own kind. tier says which rows the project counts as faults: where keeps only tier fault, the 22,818 of the README and of results/state/counts.json (tier:fault); the tiers it reports apart (cured, spent, expired, lapsed, probable, unconfirmed, repeal in doubt) are not written. Dates (repeal_date, text_from, target_ended) stay in his_row; the rows come out undated.",
+  "layout": "csv",
+  "columns": {
+    "required": ["id", "key", "tier", "result", "citing", "article", "target"],
+    "optional": ["timing", "text_from", "words_from", "target_ended", "timing_text", "timing_words", "undated", "comma", "target_part", "d", "target_comma", "detail", "repealer", "repeal_date", "cured_by", "how", "context"]
+  },
+  "where": {"tier": ["fault"]},
+  "id": "{prefix}-{id}",
+  "files": {},
+  "row": {
+    "family": "reference",
+    "kind": "{result}",
+    "basis": "proved",
+    "jurisdiction": "it",
+    "register": "normattiva",
+    "asserted": "program",
+    "source_regulation": "{citing}",
+    "source_unit": "{article}",
+    "citation": "{citing}, {article}",
+    "official_url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:{citing}",
+    "target_regulation": "{target}"
+  },
+  "lookup": {},
+  "keep": "his_row"
+}

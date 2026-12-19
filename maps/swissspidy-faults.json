@@ -1,0 +1,40 @@
+{
+  "name": "swissspidy-faults",
+  "describes": "results/faults.csv of swissspidy/lean-ch-law (Apache-2.0): every finding in Swiss federal law with the project's own family, kind and basis columns, described in its README. Four of its families are shared ones and carry over. Its fifth, parity, is a difference between the German, French and Italian texts of the same provision; it is mapped to wording, the family for the words of a text, and its kinds (trilingual...) are kept. Its basis proved carries over; mechanical carries over; extracted, a pattern detector on the text and not the Lean model, is mapped to mechanical. kind is kept as the project's own kind. review gives the project's verdict on each row: where keeps confirmed, known and editorial (391, 270 and 151 in results/summary.json by_review, 812 rows) and drops not_an_error and false_positive. The rows come out undated.",
+  "layout": "csv",
+  "columns": {
+    "required": ["id", "family", "kind", "basis", "sr", "dst_sr", "site", "fedlex_url"],
+    "optional": ["review", "significance", "review_note", "abbr", "art_eid", "detail", "quote", "rechecked"]
+  },
+  "where": {"review": ["confirmed", "known", "editorial"]},
+  "id": "{prefix}-{id}",
+  "files": {},
+  "row": {
+    "kind": "{kind}",
+    "jurisdiction": "ch",
+    "register": "fedlex",
+    "asserted": "program",
+    "source_regulation": "SR {sr}",
+    "source_unit": "{art_eid}",
+    "citation": "{site}",
+    "official_url": "{fedlex_url}",
+    "target_regulation": "SR {dst_sr}",
+    "words": "{quote}",
+    "explanation": "{detail}"
+  },
+  "lookup": {
+    "family": {
+      "reference": {"family": "reference"},
+      "numbering": {"family": "numbering"},
+      "outdated": {"family": "outdated"},
+      "wording": {"family": "wording"},
+      "parity": {"family": "wording"}
+    },
+    "basis": {
+      "proved": {"basis": "proved"},
+      "mechanical": {"basis": "mechanical"},
+      "extracted": {"basis": "mechanical"}
+    }
+  },
+  "keep": "his_row"
+}
