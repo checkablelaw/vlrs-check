@@ -238,6 +238,8 @@ def main():
         read += n
         names.append(name)
         sources.append(source(o, f'{m["name"]}: {name}', name, data))
+    if any('family' not in x for x in rows):
+        a.error(f'the map {m["name"]} writes records that are not fault rows: call adapt.adapt() from Python')
     if 'join' in m:
         sources.append(source(o, f'{m["name"]}: {m["join"]["file"]}', m['join']['file'], joined))
     name = ', '.join(names)

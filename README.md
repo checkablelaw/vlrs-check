@@ -82,7 +82,7 @@ The maps shipped:
 | Map | Reads |
 |---|---|
 | `richardsondx-faults` | `results/faults-internal.csv` and `faults-external.csv` of lean-ontario-law and lean-canadian-law |
-| `richardsondx-source-record` | a source record `docs/<id>.json` of lean-toronto-law |
+| `richardsondx-source-record` | a source record `docs/<id>.json` of lean-toronto-law; not a fault, so call `adapt.adapt()` from Python |
 | `ivanpayan-fallos-todos` | `results/fallos_todos.jsonl.gz` of IvanPayan/lean-spanish-law |
 | `ls-lorenzo97-state-findings` | `results/state/findings.csv` of ls-lorenzo97/lean-italian-law |
 | `degrootruben-dangling-refs` | `results/dangling-refs.csv.gz` of degrootruben/lean-dutch-law |
