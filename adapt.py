@@ -6,7 +6,9 @@ Standard library only, no network.
     python3 -I -B adapt.py <map.json> <input>... <out folder> [--join FILE] [--prefix P] [--commit C] [--repo URL] [--retrieved YYYY-MM-DD]
 
 writes <out>/formalisation.json and, for a fault layout, <out>/results/faults.jsonl, faults.csv and summary.json.
-A map's templates are Python format strings over the input row's columns, plus prefix, list and line.
+A map's templates are Python format strings over the input row's columns, plus prefix, list, line and hash.
+hash is the first 12 hex digits of the sha256 of the map's id_from columns and the record's occurrence number among the
+records of its file with the same values, joined by U+001F, so an id built from it stays when other rows come or go.
 A column the row lacks fills in as empty text. A map's lookup picks more templates by the value of a column.
 Layouts: csv, json (one object, or a list of objects), jsonl (one object per line) and markdown (every pipe table in the file);
 a gzip file is read as its content. Several inputs of one map give one folder; the map's files tell them apart.
@@ -134,16 +136,23 @@ def adapt(m, data, name, prefix, joined=None):
     where = m.get('where', {})
     if set(where) - known:
         raise MapError(f'where names columns {sorted(set(where) - known)} the map does not list')
+    id_from = m.get('id_from', [])
+    if set(id_from) - known:
+        raise MapError(f'id_from names columns {sorted(set(id_from) - known)} the map does not list')
+    seen = collections.Counter()
     per_file = m['files'].get(name, {})
     if m['files'] and not per_file:
         raise MapError(f'{name} is not a file the map {m["name"]} names: {sorted(m["files"])}')
     rows = []
     for line, r in recs:
+        parts = tuple(str('' if r.get(c) is None else r[c]) for c in id_from)
+        seen[parts] += 1
+        digest = hashlib.sha256('\x1f'.join(parts + (str(seen[parts]),)).encode()).hexdigest()[:12]
         if any(str('' if r.get(c) is None else r[c]) not in keep for c, keep in where.items()):
             continue
         values = dict.fromkeys(known, '')
         values.update((k, '' if v is None else v) for k, v in r.items() if k in known)
-        values.update(prefix=prefix, list=per_file.get('list', ''), line=line)
+        values.update(prefix=prefix, list=per_file.get('list', ''), line=line, hash=digest)
         x = {'id': m['id'].format(**values)}
         x.update(fill(m['row'], values))
         for col, by_value in m['lookup'].items():
