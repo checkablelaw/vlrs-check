@@ -20,6 +20,20 @@ JSONL = [{'id': 'bb01', 'familia': 'interna', 'tipo': 'articuloNoExiste', 'como_
          {'id': 'bb03', 'familia': 'enlace', 'tipo': 'derogadaDespues', 'como_se_sabe': 'demostrado_en_lean', 'norma': 'BOE-A-1-1',
           'sigla': 'Ley 1/2000', 'desde': 'Artículo 5', 'cita': 'Ley 2/1990', 'url': 'https://www.boe.es/x', 'recuento': 'no_es_fallo'}]
 
+STATUTES = [{'id': 'aa01', 'law': '某法', 'level': 'law', 'pcode': 'A0000001', 'art': '第 2 條', 'kind': 'no-article', 'detail': '《某法》沒有第 9 條',
+             'target_name': '某法', 'target_pcode': 'A0000001', 'tart': '第 9 條'},
+            {'id': 'aa02', 'law': '某法', 'level': 'law', 'pcode': 'A0000001', 'art': '第 3 條', 'kind': 'missing-word', 'detail': '少了「條」字'}]
+REVIEWS = {'aa02': {'reason': '不是錯', 'verdict': 'rejected'}, 'aa01': {'reason': '沒有第九條', 'verdict': 'confirmed'}}
+MARKDOWN = '''# Adjacent Duplicate Word
+
+| ID | Summary | Evidence | Official Source | Lean Theorem |
+| :--- | :--- | :--- | :--- | :--- |
+
+| ID | Summary | Evidence | Official Source | Lean Theorem |
+| :--- | :--- | :--- | :--- | :--- |
+| `dupword_1` | s.2 contains 'of of' | `of of\\|fi\\|cers` | [legislation.gov.uk](https://www.legislation.gov.uk/uksi/1998/23/article/2/made) | `proof_dupword_1` |
+'''
+
 
 def load_map(name):
     with open(os.path.join(HERE, 'maps', name), encoding='utf-8') as f:
@@ -27,7 +41,7 @@ def load_map(name):
 
 
 class Adapt(unittest.TestCase):
-    def run_adapter(self, m, file_name, data):
+    def run_adapter(self, m, file_name, data, join=None):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         src, out, map_path = os.path.join(d.name, file_name), os.path.join(d.name, 'out'), os.path.join(d.name, 'map.json')
@@ -35,8 +49,13 @@ class Adapt(unittest.TestCase):
             f.write(data)
         with open(map_path, 'w', encoding='utf-8') as f:
             json.dump(m, f)
+        more = []
+        if join:
+            more = ['--join', os.path.join(d.name, 'join.json')]
+            with open(more[1], 'wb') as f:
+                f.write(join)
         p = subprocess.run([sys.executable, '-I', '-B', os.path.join(HERE, 'adapt.py'), map_path, src, out,
-                            '--prefix', 't', '--retrieved', '2026-12-19'], check=True, capture_output=True, text=True)
+                            '--prefix', 't', '--retrieved', '2026-12-19'] + more, check=True, capture_output=True, text=True)
         self.stdout = p.stdout
         with open(os.path.join(out, 'results', 'faults.jsonl'), encoding='utf-8') as f:
             rows = [json.loads(t) for t in f]
@@ -74,6 +93,22 @@ class Adapt(unittest.TestCase):
     def test_where_on_a_column_the_map_does_not_list_is_a_map_error(self):
         with self.assertRaisesRegex(A.MapError, r"where names columns \['status'\]"):
             A.adapt({**load_map('richardsondx-faults.json'), 'where': {'status': ['x']}}, CSV, 'faults-internal.csv', 't')
+
+
+    def test_join_and_where_drop_a_rejected_row(self):
+        rows = self.run_adapter(load_map('madeyexz-statute-faults.json'), 'faults.json', json.dumps(STATUTES).encode(), json.dumps(REVIEWS).encode())
+        self.assertEqual([(x['id'], x['family'], x['kind'], x['target_citation']) for x in rows], [('t-aa01', 'reference', 'no-article', '某法第 9 條')])
+        self.assertIn('2 rows from faults.json, 1 kept by where', self.stdout)
+        self.assertEqual(rows[0]['his_row'], {**STATUTES[0], **REVIEWS['aa01']})
+
+    def test_markdown_table_with_an_escaped_pipe(self):
+        rows = self.run_adapter(load_map('odeenchang-by-kind.json'), 'duplicate_word.md', MARKDOWN.encode())
+        self.assertEqual([(x['id'], x['family'], x['kind'], x['words'], x['official_url'], x['his_line']) for x in rows],
+                         [('t-dupword_1', 'wording', 'duplicate_word', 'of of|fi|cers', 'https://www.legislation.gov.uk/uksi/1998/23/article/2/made', 8)])
+
+    def test_a_join_without_its_file_is_a_map_error(self):
+        with self.assertRaisesRegex(A.MapError, 'joins data/statutes/reviews.json: give that file with --join'):
+            A.adapt(load_map('madeyexz-statute-faults.json'), json.dumps(STATUTES).encode(), 'faults.json', 't')
 
 
 if __name__ == '__main__':

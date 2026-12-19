@@ -72,6 +72,9 @@ No `formalisation.json` yet? `adapt.py` turns your own fault file into the share
 
 It writes `formalisation.json` and `results/faults.jsonl`, `faults.csv` and `summary.json` in `out`. It reads `.csv`, `.json` (one object or a list of objects) and `.jsonl` files, and a gzip file as its content. Standard library only, no network.
 
+A map with layout `markdown` reads every GitHub pipe table in a Markdown file (a cell that is one code span or one link gives its content or address, and `\|` stays a pipe); give several files at once and the map's `files` gives each file's kind.
+A map's `join` reads a second file of your repository, given with `--join path`, and merges its record into each row where the column `on` names match, so a `where` can keep rows by a verdict kept in that file.
+
 A map is a JSON file in `maps/`. It names your columns and says how each one fills a shared field: `id`, `family`, `kind`, `basis`, `citation`, `target_citation` and the rest. A `lookup` picks fields by the value of one of your columns, such as a family for each of your own. Your row is kept in the output under the map's `keep` name, such as `his_row`. A `where` keeps a row only when each column it names has one of the values it lists, so rows you report apart from your faults are not written; the adapter prints how many rows it read and how many it kept. A new layout needs a new map, not new code.
 
 The maps shipped:
@@ -85,6 +88,8 @@ The maps shipped:
 | `degrootruben-dangling-refs` | `results/dangling-refs.csv.gz` of degrootruben/lean-dutch-law |
 | `jessems-fedcons-findings` | `results/fedcons/findings.csv.gz` of jessems/lean-swiss-law |
 | `swissspidy-faults` | `results/faults.csv` of swissspidy/lean-ch-law |
+| `madeyexz-statute-faults` | `data/statutes/faults.json` of madeyexz/taiwan-law-lean, joined with `data/statutes/reviews.json` |
+| `odeenchang-by-kind` | the six `reports/by_kind/*.md` of OdeenChang/uk-law-lean, given at once |
 
 Each map's `describes` says how it reads the project's columns and which rows its `where` keeps: the rows the project counts as faults.
 

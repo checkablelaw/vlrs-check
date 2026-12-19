@@ -1,0 +1,44 @@
+{
+  "name": "madeyexz-statute-faults",
+  "describes": "data/statutes/faults.json of madeyexz/taiwan-law-lean (Unlicense): every candidate fault a script found in the laws and regulations in force in the Laws & Regulations Database, one JSON object each, joined by id with data/statutes/reviews.json, which holds the second reading's verdict and reason for each candidate (README, section Faults in ordinary statutes). kind is kept as the project's own kind. The README names the kinds: a reference whose every reading points at nothing (repealed-law, no-article, deleted-article, no-paragraph, no-item, no-subitem, no-previous) is a reference; misnumbered items and chapters (item-numbering, chapter-numbering) are numbering; a mention of a repealed law (mentions-repealed-law) is outdated; terms defined by each other (circular-definition) are logic; a locator missing one character (missing-word) is wording. Lean proves each confirmed candidate from the text (README: Lean proves each of the 868 from the text), so the basis is proved; the README says the second reading that decides a candidate is a fault is an AI model, not a lawyer. where keeps only the verdict confirmed, the 868 of the README (Of 1,546 candidates, the second reading (by an AI model, not a lawyer) confirmed 868); rejected candidates are not written. The verdict and its reason stay in his_row. The official address is the database page of the citing law by its pcode. The rows come out undated.",
+  "layout": "json",
+  "join": {"file": "data/statutes/reviews.json", "layout": "json", "keyed": true, "on": ["id", "id"]},
+  "columns": {
+    "required": ["id", "law", "level", "pcode", "kind", "detail", "verdict"],
+    "optional": ["reason", "art", "lean", "quote", "target_name", "target_pcode", "para", "token", "tart", "kind_ref", "tpara", "item", "titem", "term", "tsub", "labels"]
+  },
+  "where": {"verdict": ["confirmed"]},
+  "id": "{prefix}-{id}",
+  "files": {},
+  "row": {
+    "kind": "{kind}",
+    "basis": "proved",
+    "jurisdiction": "tw",
+    "register": "law.moj.gov.tw",
+    "asserted": "program",
+    "source_regulation": "{pcode}",
+    "source_unit": "{art}",
+    "citation": "{law}{art}",
+    "official_url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode={pcode}",
+    "words": "{quote}",
+    "explanation": "{detail}",
+    "lean_decl": "{lean}"
+  },
+  "lookup": {
+    "kind": {
+      "repealed-law": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "no-article": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "deleted-article": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "no-paragraph": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "no-item": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "no-subitem": {"family": "reference", "target_citation": "{target_name}{tart}", "target_regulation": "{target_pcode}"},
+      "no-previous": {"family": "reference", "target_citation": "{token}", "target_regulation": "{target_pcode}"},
+      "item-numbering": {"family": "numbering"},
+      "chapter-numbering": {"family": "numbering"},
+      "mentions-repealed-law": {"family": "outdated", "target_citation": "{target_name}", "target_regulation": "{target_pcode}"},
+      "circular-definition": {"family": "logic"},
+      "missing-word": {"family": "wording"}
+    }
+  },
+  "keep": "his_row"
+}
