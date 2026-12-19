@@ -1,6 +1,6 @@
 {
   "name": "richardsondx-faults",
-  "describes": "The flat fault files of Richardson Dackam's lean-*-law repositories: results/faults-internal.csv and results/faults-external.csv. Ontario (lean-ontario-law at 691a99f) has the header group,chapter,site,target; the federal files (lean-canadian-law at 73f90b1) add context.",
+  "describes": "The flat fault files of Richardson Dackam's lean-*-law repositories: results/faults-internal.csv and results/faults-external.csv. Ontario (lean-ontario-law at 691a99f) has the header group,chapter,site,target; the federal files (lean-canadian-law at 73f90b1) add context. The id is the row's line in its file, so it moves when a row is added or removed above it. It stays so because the published run runs/ca-on of checkablelaw/vlrs built its ids this way, and a published run's ids do not change; compare two commits of these files by chapter, site and target, not by id.",
   "layout": "csv",
   "columns": {
     "required": ["group", "chapter", "site", "target"],
