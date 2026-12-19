@@ -105,7 +105,7 @@ class Adapt(unittest.TestCase):
     def test_markdown_table_with_an_escaped_pipe(self):
         rows = self.run_adapter(load_map('odeenchang-by-kind.json'), 'duplicate_word.md', MARKDOWN.encode())
         self.assertEqual([(x['id'], x['family'], x['kind'], x['words'], x['official_url'], x['his_line']) for x in rows],
-                         [('t-5a4cc19e1696', 'wording', 'duplicate_word', 'of of|fi|cers', 'https://www.legislation.gov.uk/uksi/1998/23/article/2/made', 8)])
+                         [('t-a334f4db7800', 'wording', 'duplicate_word', 'of of|fi|cers', 'https://www.legislation.gov.uk/uksi/1998/23/article/2/made', 8)])
 
     def test_id_from_keeps_an_id_when_a_row_above_goes_and_tells_repeats_apart(self):
         m = {**load_map('richardsondx-faults.json'), 'id': '{prefix}-{hash}', 'id_from': ['chapter', 'site', 'target']}
@@ -113,8 +113,15 @@ class Adapt(unittest.TestCase):
         both = [x['id'] for x in self.run_adapter(m, 'faults-internal.csv', (head + a + b + b).encode())]
         later = [x['id'] for x in self.run_adapter(m, 'faults-internal.csv', (head + b + b).encode())]
         digest = lambda *p: 't-' + hashlib.sha256('\x1f'.join(p).encode()).hexdigest()[:12]
-        self.assertEqual(both, [digest('90c12', 's. 1', 's. 99', '1'), digest('90c12', 's. 2', 's. 98', '1'), digest('90c12', 's. 2', 's. 98', '2')])
+        f = 'faults-internal.csv'
+        self.assertEqual(both, [digest(f, '90c12', 's. 1', 's. 99', '1'), digest(f, '90c12', 's. 2', 's. 98', '1'), digest(f, '90c12', 's. 2', 's. 98', '2')])
         self.assertEqual(later, both[1:])
+
+    def test_id_from_tells_the_same_row_in_two_files_apart(self):
+        m, same = load_map('odeenchang-by-kind.json'), MARKDOWN.encode()
+        ids = [r['id'] for name in ('dangling_section_citation.md', 'zombie_section_citation.md') for r in A.adapt(m, same, name, 't')[0]]
+        self.assertEqual(len(ids), 2)
+        self.assertNotEqual(ids[0], ids[1])
 
     def test_id_from_a_column_the_map_does_not_list_is_a_map_error(self):
         with self.assertRaisesRegex(A.MapError, r"id_from names columns \['status'\] the map does not list"):
