@@ -105,7 +105,7 @@ class Adapt(unittest.TestCase):
     def test_markdown_table_with_an_escaped_pipe(self):
         rows = self.run_adapter(load_map('odeenchang-by-kind.json'), 'duplicate_word.md', MARKDOWN.encode())
         self.assertEqual([(x['id'], x['family'], x['kind'], x['words'], x['official_url'], x['his_line']) for x in rows],
-                         [('t-dupword_1', 'wording', 'duplicate_word', 'of of|fi|cers', 'https://www.legislation.gov.uk/uksi/1998/23/article/2/made', 8)])
+                         [('t-5a4cc19e1696', 'wording', 'duplicate_word', 'of of|fi|cers', 'https://www.legislation.gov.uk/uksi/1998/23/article/2/made', 8)])
 
     def test_id_from_keeps_an_id_when_a_row_above_goes_and_tells_repeats_apart(self):
         m = {**load_map('richardsondx-faults.json'), 'id': '{prefix}-{hash}', 'id_from': ['chapter', 'site', 'target']}
@@ -119,6 +119,16 @@ class Adapt(unittest.TestCase):
     def test_id_from_a_column_the_map_does_not_list_is_a_map_error(self):
         with self.assertRaisesRegex(A.MapError, r"id_from names columns \['status'\] the map does not list"):
             A.adapt({**load_map('richardsondx-faults.json'), 'id_from': ['status']}, CSV, 'faults-internal.csv', 't')
+
+    def test_the_command_refuses_a_map_of_records_that_are_not_faults(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, '813-12f.json')
+            with open(src, 'w', encoding='utf-8') as f:
+                json.dump({'id': '813-12f', 'source': 'https://www.toronto.ca/x.pdf', 'sha256': '0' * 64, 'edition': '2026-01-01', 'locator': 's. 1'}, f)
+            p = subprocess.run([sys.executable, '-I', '-B', os.path.join(HERE, 'adapt.py'), os.path.join(HERE, 'maps', 'richardsondx-source-record.json'),
+                                src, os.path.join(d, 'out')], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2, p.stderr)
+        self.assertIn('writes records that are not fault rows', p.stderr)
 
     def test_a_join_without_its_file_is_a_map_error(self):
         with self.assertRaisesRegex(A.MapError, 'joins data/statutes/reviews.json: give that file with --join'):
