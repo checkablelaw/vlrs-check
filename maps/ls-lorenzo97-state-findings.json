@@ -7,7 +7,7 @@
     "optional": ["timing", "text_from", "words_from", "target_ended", "timing_text", "timing_words", "undated", "comma", "target_part", "d", "target_comma", "detail", "repealer", "repeal_date", "cured_by", "how", "context"]
   },
   "where": {"tier": ["fault"]},
-  "id": "{prefix}-{id}",
+  "id": "{prefix}-{key}",
   "files": {},
   "row": {
     "family": "reference",
