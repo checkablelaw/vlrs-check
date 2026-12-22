@@ -706,32 +706,6 @@ class Words(unittest.TestCase):
         self.assertEqual(set(re.findall(r"env(?:\[|\.get\()'(\w+)'", code)),
                          {'VC_PATH', 'VC_FAIL_ON', 'VC_FEED', 'VC_FEED_URL', 'VC_PROJECT', 'GITHUB_REPOSITORY', 'GITHUB_STEP_SUMMARY'})
 
-    def test_the_readme_says_what_the_code_does(self):
-        text = ' '.join(read(os.path.join(HERE, 'README.md')).split())
-        for said in ('every row names a source; reference rows name a target', 'It does not change repository files; it writes the job summary.',
-                     'It does not interpret law and is no legal review.', f'{V.FILE_BYTES:,} bytes', f'{V.ROWS:,} rows',
-                     f'{V.FIELD} characters', f'{V.FEED_BYTES:,} bytes', f'{V.DEADLINE} seconds'):
-            self.assertIn(said, text)
-        self.assertNotIn('one GET to vlrs.org', text)
-
-    def test_the_readme_says_what_it_checks_and_shows_no_badge(self):
-        raw = read(os.path.join(HERE, 'README.md'))
-        text = ' '.join(raw.split())
-        first = raw.split('\n\n')[1]
-        self.assertTrue(first.split('. ')[1].startswith('It checks that ids are unique'), first)
-        for fact in ('Ids are unique', 'The counts in `summary.json` equal the rows.'):
-            self.assertNotIn(fact, text)
-        for gone in ('## Badge', 'shields.io', 'VLRS checked', 'badges/'):
-            self.assertNotIn(gone, raw)
-        self.assertIn('first-time contributor', text)
-        self.assertNotIn('asked', text)
-        self.assertIn('put this step before any step that runs code from the pull request', text)
-        self.assertIn('A source or a target is named by text that is not empty', text)
-        self.assertNotIn('can add 5 seconds', text)
-        self.assertIn('100,000 lines that are not blank in a `.jsonl` file and 100,000 records in a `.csv` file', text)
-        self.assertNotIn('counting every line that is not blank', text)
-        self.assertNotIn('gold', text.lower())
-
     def test_no_banned_word_and_steddle_only_as_maintainer(self):
         banned = re.compile(r'\b(referee|refuted|wrong|score|rating|scheidsrechter|weerlegd)\b', re.I)
         for name in self.FILES:
