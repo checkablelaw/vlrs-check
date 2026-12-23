@@ -2,7 +2,7 @@
 
 VLRS check is now part of [Checkable Law's GitHub Actions](https://github.com/checkablelaw/actions). Use it as `checkablelaw/actions/vlrs-check`. This repository is no longer maintained or supported. A workflow that pins a commit here keeps running, but gets no fixes.
 
-[The guide](https://checkablelaw.org/docs/vlrs-check) shows the workflow, and [the action's README](https://github.com/checkablelaw/actions/blob/main/vlrs-check/README.md) lists its options.
+[The action's README](https://github.com/checkablelaw/actions/blob/main/vlrs-check/README.md) shows the workflow and lists its options.
 
 ## Security
 
